@@ -1,0 +1,43 @@
+name: build-ipa
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  ipa:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Scaffold iOS platform
+        run: |
+          flutter create --project-name vchat --org com.sss2443 --platforms=ios /tmp/scaffold
+          cp -R /tmp/scaffold/ios .
+          /usr/libexec/PlistBuddy -c "Add :NSLocalNetworkUsageDescription string '需要访问本地网络以进行点对点聊天'" ios/Runner/Info.plist || true
+
+      - name: Build release (no codesign)
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign
+
+      - name: Pack unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry vchat-unsigned.ipa Payload
+          ls -lh vchat-unsigned.ipa
+          unzip -l vchat-unsigned.ipa | head -20
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vchat-unsigned-ipa
+          path: vchat-unsigned.ipa
