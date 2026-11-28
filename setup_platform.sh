@@ -13,6 +13,7 @@ cd "$TMP"
 flutter create --project-name vchat --org com.sss2443 --platforms=android,ios .
 
 echo "==> 2. 复制平台目录到工程（保留已有 lib/ 与 pubspec.yaml）"
+rm -rf "$ROOT/android" "$ROOT/ios"
 cp -R "$TMP/android" "$ROOT/"
 cp -R "$TMP/ios" "$ROOT/"
 cp "$TMP/.metadata" "$ROOT/.metadata" 2>/dev/null || true
