@@ -10,7 +10,7 @@ on:
 
 jobs:
   ipa:
-    runs-on: macos-14
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
 
@@ -37,7 +37,6 @@ jobs:
           cp -R build/ios/iphoneos/Runner.app Payload/
           zip -qry vchat-unsigned.ipa Payload
           ls -lh vchat-unsigned.ipa
-          unzip -l vchat-unsigned.ipa | head -20
 
       - uses: actions/upload-artifact@v4
         with:
